@@ -1,13 +1,34 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\UsuarioController;
-use App\Http\Controllers\ProductosController;
-use App\Livewire\Pages\Productos\Listado;
 
-//Route::get('/', [UsuarioController::class, 'index'])->name('usuarios.index'); 
+Route::middleware('guest')->group(function () {
+    Route::livewire('/login', 'pages::auth.login')
+        ->name('login');
+});
 
-//Route::resource('/productos', ProductosController::class);
+Route::middleware('auth')->group(function () {
+    Route::livewire('/productos', 'pages::productos.listados')
+        ->name('productos.index');
 
-Route::livewire('/productos','pages::productos.listados')->name('productos.index');
+    Route::post('/logout', function () {
+        Auth::logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+        return redirect()->route('login');
+    })->name('logout');
+});
+
 Route::livewire('/proveedores', 'pages::proveedores.listados')->name('proveedores.index');
+
+Route::middleware('guest')->group(function () {
+ Route::livewire('/login', 'pages::auth.login')
+ ->name('login');
+});
+
+Route::middleware('auth')->group(function () {
+ Route::livewire('/productos',
+ 'pages::productos.listados')
+ ->name('productos.index');
+});

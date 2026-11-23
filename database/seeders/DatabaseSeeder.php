@@ -15,11 +15,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Administrador',
+            'email' => 'admin@almacen.pe',
+            'password' => 'Almacen2026',
         ]);
 
         $this->call([
@@ -27,6 +26,12 @@ class DatabaseSeeder extends Seeder
             ProductoSeeder::class,
             Stock_AlmacenSeeder::class,
             ProveedorSeeder::class,
+        ]);
+
+        User::factory()->create([
+            'name' => 'Administrador' ,
+            'email' => 'admin@almacen.pe' ,
+            'password' => 'Almacen2026',
         ]);
     }
 }
