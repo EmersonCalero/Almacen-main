@@ -8,6 +8,8 @@ use App\Models\Producto;
 use App\Models\Categoria;
 use App\Models\Almacen;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
+
 
 new class extends Component
 {
@@ -41,6 +43,15 @@ new class extends Component
     #[On('producto-guardado')]
     public function refrescar()
     {
+    }
+
+    // Paso 3: solo el admin puede eliminar
+    public function eliminar($id)
+    {
+        Gate::authorize('es-admin');
+        $producto = Producto::findOrFail($id);
+        $producto->cantidad()->delete();
+        $producto->delete();
     }
 
     public function with(): array
@@ -203,12 +214,20 @@ new class extends Component
                         @if ($fila && $fila->stock == 0) (agotado) @endif
                     </td>
                     <td class="p-2">{{ $fila?->almacen?->nombre }}</td>
-                    <td class="p-2">
+                                        <td class="p-2 whitespace-nowrap">
                         <button type="button"
                                 wire:click="$dispatch('editar-producto', { id: {{ $producto->id }} })"
                                 class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
                             Editar
                         </button>
+                        @can('es-admin')
+                            <button type="button"
+                                    wire:confirm="¿Eliminar?"
+                                    wire:click="eliminar({{ $producto->id }})"
+                                    class="rounded bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700">
+                                Eliminar
+                            </button>
+                        @endcan
                     </td>
                 </tr>
             @empty
