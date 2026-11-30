@@ -139,3 +139,18 @@ En `/proveedores` está el listado de proveedores (búsqueda por nombre o RUC y 
 | RUC `123` (incompleto) | No existía validación de proveedores | "El RUC debe tener exactamente 11 dígitos." | `digits:11` |
 | RUC `30100000001` | No existía validación de proveedores | "El RUC debe empezar con 10, 15, 17 o 20." | `regex:/^(10\|15\|17\|20)\d{9}$/` |
 | RUC repetido `20100000001` | Se habría guardado duplicado o roto la BD | "Ya existe un proveedor con ese RUC." | `unique:proveedores,ruc` (con `ignore($id)` al editar) |
+## Autenticación y rutas protegidas (Tarea 07)
+
+Login con Livewire (`login-form`) usando `Auth::attempt()`, contraseñas guardadas con hash bcrypt (cast `'hashed'` del modelo User), `session()->regenerate()` al entrar contra la fijación de sesión, límite de 5 intentos fallidos por correo con `RateLimiter` (bloqueo de 60 segundos) y cierre de sesión por POST con `@csrf` (`logout`, `invalidate`, `regenerateToken`). Usuario de prueba: `admin@almacen.pe`.
+
+| Método | URI | Nombre | Middleware | ¿Protegida? |
+|---|---|---|---|---|
+| GET | /login | login | web, guest | Pública (solo sin sesión) |
+| GET | /productos | productos.index | web, auth | ✅ Sí |
+| GET | /proveedores | proveedores.index | web, auth | ✅ Sí |
+| POST | /logout | logout | web, auth | ✅ Sí |
+| GET/POST | /api/productos | api.productos.* | api | ❌ No (API sin token, pendiente) |
+| GET/POST | /api/proveedores | api.proveedores.* | api | ❌ No (API sin token, pendiente) |
+| GET | /up | — | — | Pública (chequeo de salud de Laravel) |
+
+Prueba sin sesión: `/productos` y `/proveedores` redirigen a `/login`; ninguna página del panel queda expuesta.
