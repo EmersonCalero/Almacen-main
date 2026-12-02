@@ -154,3 +154,17 @@ Login con Livewire (`login-form`) usando `Auth::attempt()`, contraseñas guardad
 | GET | /up | — | — | Pública (chequeo de salud de Laravel) |
 
 Prueba sin sesión: `/productos` y `/proveedores` redirigen a `/login`; ninguna página del panel queda expuesta.
+
+## Autorización por roles (Tarea 08)
+
+Campo `rol` en `users` (migración `agregar_rol_a_users_table`, valor por defecto `almacenero`) y `UsuarioSeeder` con dos usuarios: `admin@almacen.test` (admin) y `almacenero@almacen.test` (almacenero), clave `password`. Las reglas están en un solo lugar, `AppServiceProvider`, con los Gates `es-admin` y `registrar-movimiento`. Cada acción restringida tiene `Gate::authorize()` al inicio del método (la barrera real, responde 403) y `@can` en la vista (solo oculta el botón o el formulario).
+
+| Acción | admin | almacenero | Dónde se aplica |
+|---|---|---|---|
+| Ver el listado de productos y proveedores | Sí | Sí | Ruta con middleware `auth` |
+| Registrar entrada o salida de stock | Sí | Sí | Gate `registrar-movimiento` (definido; el módulo de movimientos aún no existe) |
+| Crear o editar productos | Sí | No: 403 | `Gate::authorize('es-admin')` en `guardar()` y `editar()` de `productos-form`; `@can` en la página y en el botón Editar |
+| Eliminar productos | Sí | No: 403 | `Gate::authorize('es-admin')` en `eliminar()` de `productos-index`; `@can` en el botón Eliminar |
+| Ver reportes y kardex | Sí | No | Pendiente: el módulo aún no existe |
+
+**Prueba de intrusión:** con `almacenero@almacen.test`, desde la consola del navegador `Livewire.getByName('productos-index')[0].eliminar(1)` → respuesta **403** en `livewire/update` y el producto sigue existiendo.

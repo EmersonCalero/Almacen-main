@@ -4,6 +4,7 @@ use App\Models\Producto;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Illuminate\Support\Facades\Gate;
 
 new class extends Component
 {
@@ -57,6 +58,9 @@ new class extends Component
     // Paso 6: guardar crea o actualiza
     public function guardar()
     {
+        Gate::authorize('es-admin');
+
+        $datos = $this->validate();
         $datos = $this->validate();
 
         if ($this->producto) {
@@ -80,6 +84,9 @@ new class extends Component
     #[On('editar-producto')]
     public function editar($id)
     {
+        Gate::authorize('es-admin');
+
+        $this->producto = Producto::findOrFail($id);
         $this->producto = Producto::findOrFail($id);
         $this->fill($this->producto->only('codigo', 'nombre', 'descripcion', 'precio'));
         $this->resetValidation();

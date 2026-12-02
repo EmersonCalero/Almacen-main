@@ -1,9 +1,6 @@
 <?php
 
 use Livewire\Component;
-use App\Models\Producto;
-use Livewire\Attributes\Computed;
-
 
 new class extends Component
 {
@@ -23,5 +20,7 @@ new class extends Component
 @endsection
 
 @section('formulario')
-    @livewire('productos-form')
+    @can('es-admin')
+        @livewire('productos-form')
+    @endcan
 @endsection

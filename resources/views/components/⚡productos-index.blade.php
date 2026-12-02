@@ -214,13 +214,13 @@ new class extends Component
                         @if ($fila && $fila->stock == 0) (agotado) @endif
                     </td>
                     <td class="p-2">{{ $fila?->almacen?->nombre }}</td>
-                                        <td class="p-2 whitespace-nowrap">
-                        <button type="button"
-                                wire:click="$dispatch('editar-producto', { id: {{ $producto->id }} })"
-                                class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
-                            Editar
-                        </button>
+                    <td class="p-2 whitespace-nowrap">
                         @can('es-admin')
+                            <button type="button"
+                                    wire:click="$dispatch('editar-producto', { id: {{ $producto->id }} })"
+                                    class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
+                                Editar
+                            </button>
                             <button type="button"
                                     wire:confirm="¿Eliminar?"
                                     wire:click="eliminar({{ $producto->id }})"
