@@ -20,5 +20,7 @@ new class extends Component
 @endsection
 
 @section('formulario')
-    @livewire('proveedores-form')
+    @can('gestionar-proveedores')
+        @livewire('proveedores-form')
+    @endcan
 @endsection

@@ -68,11 +68,13 @@ new class extends Component
                     <td class="p-2 whitespace-nowrap">{{ $proveedor->telefono }}</td>
                     <td class="p-2">{{ $proveedor->correo }}</td>
                     <td class="p-2">
-                        <button type="button"
-                                wire:click="$dispatch('editar-proveedor', { id: {{ $proveedor->id }} })"
-                                class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
-                            Editar
-                        </button>
+                        @can('gestionar-proveedores')
+                            <button type="button"
+                                    wire:click="$dispatch('editar-proveedor', { id: {{ $proveedor->id }} })"
+                                    class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
+                                Editar
+                            </button>
+                        @endcan
                     </td>
                 </tr>
             @empty

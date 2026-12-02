@@ -4,6 +4,7 @@ use App\Models\Proveedor;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Illuminate\Support\Facades\Gate;
 
 new class extends Component
 {
@@ -56,6 +57,8 @@ new class extends Component
     // Guardar crea o actualiza
     public function guardar()
     {
+        Gate::authorize('gestionar-proveedores');
+
         $datos = $this->validate();
 
         // Los campos opcionales vacíos se guardan como NULL
@@ -86,6 +89,8 @@ new class extends Component
     #[On('editar-proveedor')]
     public function editar($id)
     {
+        Gate::authorize('gestionar-proveedores');
+
         $this->proveedor = Proveedor::findOrFail($id);
         $this->fill([
             'nombre' => $this->proveedor->nombre,

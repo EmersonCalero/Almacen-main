@@ -48,7 +48,8 @@ new class extends Component
     // Paso 3: solo el admin puede eliminar
     public function eliminar($id)
     {
-        Gate::authorize('es-admin');
+        Gate::authorize('eliminar-productos');
+
         $producto = Producto::findOrFail($id);
         $producto->cantidad()->delete();
         $producto->delete();
@@ -215,12 +216,14 @@ new class extends Component
                     </td>
                     <td class="p-2">{{ $fila?->almacen?->nombre }}</td>
                     <td class="p-2 whitespace-nowrap">
-                        @can('es-admin')
+                        @can('editar-productos')
                             <button type="button"
                                     wire:click="$dispatch('editar-producto', { id: {{ $producto->id }} })"
                                     class="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">
                                 Editar
                             </button>
+                        @endcan
+                        @can('eliminar-productos')
                             <button type="button"
                                     wire:confirm="¿Eliminar?"
                                     wire:click="eliminar({{ $producto->id }})"

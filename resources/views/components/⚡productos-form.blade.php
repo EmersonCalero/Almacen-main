@@ -58,6 +58,7 @@ new class extends Component
     // Paso 6: guardar crea o actualiza
     public function guardar()
     {
+        Gate::authorize('editar-productos');
         Gate::authorize('es-admin');
 
         $datos = $this->validate();
@@ -84,6 +85,7 @@ new class extends Component
     #[On('editar-producto')]
     public function editar($id)
     {
+        Gate::authorize('editar-productos');
         Gate::authorize('es-admin');
 
         $this->producto = Producto::findOrFail($id);

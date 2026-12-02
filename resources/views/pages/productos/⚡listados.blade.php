@@ -20,7 +20,7 @@ new class extends Component
 @endsection
 
 @section('formulario')
-    @can('es-admin')
+    @can('editar-productos')
         @livewire('productos-form')
     @endcan
 @endsection
