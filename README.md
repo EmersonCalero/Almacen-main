@@ -182,3 +182,21 @@ En `/movimientos/registrar` se registran entradas y salidas (`movimiento-registr
 | Crear o editar productos | Sí | No: 403 | Gate `editar-productos`: `Gate::authorize` en `guardar()` y `editar()` de `productos-form`; `@can` en la página y en el botón Editar |
 | Eliminar productos | Sí | No: 403 | Gate `eliminar-productos`: `Gate::authorize` en `eliminar()` de `productos-index`; `@can` en el botón Eliminar |
 | Crear o editar proveedores | Sí | No: 403 | Gate `gestionar-proveedores`: `Gate::authorize` en `guardar()` y `editar()` de `proveedores-form`; `@can` en la página y en el botón Editar |
+## Autorización por roles (Tarea 08)
+
+Campo `rol` en `users` (migración `agregar_rol_a_users_table`, valor por defecto `almacenero`) y `UsuarioSeeder` con dos usuarios: `admin@almacen.test` (admin) y `almacenero@almacen.test` (almacenero), clave `password`. Las reglas están en un solo lugar, `AppServiceProvider`, con un Gate por acción: `es-admin`, `registrar-movimiento`, `editar-productos`, `eliminar-productos` y `gestionar-proveedores`. Cada acción restringida tiene `Gate::authorize()` al inicio del método (la barrera real, responde 403) y `@can` en la vista (solo oculta el botón o el formulario).
+
+| Acción | admin | almacenero | Dónde se aplica |
+|---|---|---|---|
+| Ver el listado de productos y proveedores | Sí | Sí | Rutas con middleware `auth` |
+| Registrar entrada o salida de stock | Sí | Sí | Gate `registrar-movimiento`: `Gate::authorize` en `guardar()` de `movimiento-registrar`; `@can` en `pages/movimientos/⚡registrar` |
+| Ver kardex | Sí | Sí | Página `/movimientos/registrar` (`producto-kardex`), middleware `auth` |
+| Crear o editar productos | Sí | No: 403 | Gate `editar-productos`: `Gate::authorize` en `guardar()` y `editar()` de `productos-form`; `@can` en la página y en el botón Editar |
+| Eliminar productos | Sí | No: 403 | Gate `eliminar-productos`: `Gate::authorize` en `eliminar()` de `productos-index`; `@can` en el botón Eliminar |
+| Crear o editar proveedores | Sí | No: 403 | Gate `gestionar-proveedores`: `Gate::authorize` en `guardar()` y `editar()` de `proveedores-form`; `@can` en la página y en el botón Editar |
+
+**Prueba de intrusión:** con `almacenero@almacen.test`, desde la consola del navegador `Livewire.getByName('productos-index')[0].eliminar(1)` → respuesta **403** en `livewire/update` y el producto sigue existiendo.
+
+## Movimientos y kardex
+
+En `/movimientos/registrar` se registran entradas y salidas (`movimiento-registrar`) y se consulta el kardex por producto y almacén (`producto-kardex`). La regla "no hay salida sin stock" vive en un solo lugar, `app/Services/MovimientoStockService.php`: usa una transacción con `lockForUpdate()`, suma o resta en `stock__almacen` y guarda el movimiento con el usuario que lo hizo. Si la salida supera el stock lanza `StockInsuficienteException` y el formulario muestra "Stock insuficiente: solo hay X unidades." junto a la cantidad. El kardex muestra el saldo acumulado y, para comparar, el stock real de `stock__almacen` (con los datos importados pueden no coincidir, porque el `.sql` trae stock inicial sin su movimiento de entrada).

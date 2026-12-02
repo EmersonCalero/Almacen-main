@@ -59,7 +59,6 @@ new class extends Component
     public function guardar()
     {
         Gate::authorize('editar-productos');
-        Gate::authorize('es-admin');
 
         $datos = $this->validate();
         $datos = $this->validate();
@@ -86,7 +85,6 @@ new class extends Component
     public function editar($id)
     {
         Gate::authorize('editar-productos');
-        Gate::authorize('es-admin');
 
         $this->producto = Producto::findOrFail($id);
         $this->producto = Producto::findOrFail($id);
