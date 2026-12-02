@@ -16,9 +16,11 @@ class DatabaseSeeder extends Seeder
             'name' => 'Administrador',
             'email' => 'admin@almacen.pe',
             'password' => 'Almacen2026',
+            'rol' => 'admin',
         ]);
 
         $this->call([
+            UsuarioSeeder::class,
             AlmacenSeeder::class,
             ProductoSeeder::class,
             Stock_AlmacenSeeder::class,

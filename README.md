@@ -162,9 +162,12 @@ Campo `rol` en `users` (migración `agregar_rol_a_users_table`, valor por defect
 | Acción | admin | almacenero | Dónde se aplica |
 |---|---|---|---|
 | Ver el listado de productos y proveedores | Sí | Sí | Ruta con middleware `auth` |
-| Registrar entrada o salida de stock | Sí | Sí | Gate `registrar-movimiento` (definido; el módulo de movimientos aún no existe) |
+| Registrar entrada o salida de stock | Sí | Sí | `Gate::authorize('registrar-movimiento')` en `guardar()` de `movimiento-registrar`; `@can('registrar-movimiento')` en `pages/movimientos/⚡registrar` |
 | Crear o editar productos | Sí | No: 403 | `Gate::authorize('es-admin')` en `guardar()` y `editar()` de `productos-form`; `@can` en la página y en el botón Editar |
 | Eliminar productos | Sí | No: 403 | `Gate::authorize('es-admin')` en `eliminar()` de `productos-index`; `@can` en el botón Eliminar |
-| Ver reportes y kardex | Sí | No | Pendiente: el módulo aún no existe |
+| Ver kardex | Sí | Sí | Página `/movimientos/registrar` (componente `producto-kardex`), dentro del middleware `auth` |
 
 **Prueba de intrusión:** con `almacenero@almacen.test`, desde la consola del navegador `Livewire.getByName('productos-index')[0].eliminar(1)` → respuesta **403** en `livewire/update` y el producto sigue existiendo.
+## Movimientos y kardex
+
+En `/movimientos/registrar` se registran entradas y salidas (`movimiento-registrar`) y se consulta el kardex por producto y almacén (`producto-kardex`). La regla "no hay salida sin stock" vive en un solo lugar, `app/Services/MovimientoStockService.php`: usa una transacción con `lockForUpdate()`, suma o resta en `stock__almacen` y guarda el movimiento con el usuario que lo hizo. Si la salida supera el stock lanza `StockInsuficienteException` y el formulario muestra "Stock insuficiente: solo hay X unidades." junto a la cantidad. El kardex muestra el saldo acumulado y, para comparar, el stock real de `stock__almacen` (con los datos importados pueden no coincidir, porque el `.sql` trae stock inicial sin su movimiento de entrada).
